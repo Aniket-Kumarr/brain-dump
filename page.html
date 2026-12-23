@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en"><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src http://127.0.0.1:*; img-src data:"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brain dump</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230a6b49'/%3E%3Cpath d='M9 16.5l5 5L23.5 11' fill='none' stroke='%23fff' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--paper:#eaf2ee;--ink:#0f211a;--soft:#4d6359;--rule:#c3d5cb;--line:#e2725b;--pen:#0a6b49;--on:#fff;--bad:#a8291b;--flood:#0a6b49;
+--talk:"Avenir Next","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;--write:"Iowan Old Style","Charter","Sitka Text","Palatino Linotype",Georgia,serif;
+--stroke:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 12' preserveAspectRatio='none'%3E%3Cpath d='M0 6.8C14 4.2 27 8.4 43 5.9S72 4.3 100 6.4L100 9C80 6.6 62 7.7 45 8.9S15 7.9 0 9.4Z'/%3E%3C/svg%3E")}
+@media (prefers-color-scheme:dark){:root{--paper:#0b1612;--ink:#e4f1ea;--soft:#9bb3a7;--rule:#22382f;--line:#b9573f;--pen:#77dcb0;--on:#0b1612;--bad:#ff9d90}}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto auto;background:var(--paper);color:var(--ink);font:500 1.0625rem/1.5 var(--talk);--pad:clamp(1.25rem,4vw,3.5rem);--margin:10.5rem;transition:color .3s}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--pen);outline-offset:3px;border-radius:.4rem}
+.flood{position:fixed;inset:0;z-index:-1;background:var(--flood);clip-path:circle(0 at var(--x,15%) var(--y,85%));transition:clip-path .55s cubic-bezier(.5,0,.2,1)}
+[data-state=listening]{--ink:#fff;--soft:#cdeadd;--rule:#3a8f70;--line:#3a8f70;--pen:#fff;--on:#0a6b49;--bad:#fff}
+[data-state=listening] .flood{clip-path:circle(150vmax at var(--x,15%) var(--y,85%))}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.5rem 2rem;padding:1.6rem var(--pad)}
+h1{font-size:1.0625rem;font-weight:700;letter-spacing:-.01em}
+#tally{color:var(--soft)}
+main{position:relative;display:grid;align-content:start;padding:0 var(--pad) 1.5rem}
+main::before{content:"";position:absolute;top:0;bottom:0;left:calc(var(--pad) + var(--margin));width:2px;background:var(--line);opacity:.75}
+.row,#list li{display:grid;grid-template-columns:var(--margin) minmax(0,1fr)}
+.row>:last-child{padding-left:clamp(1.25rem,3vw,2.5rem);max-width:62rem}
+.side{color:var(--soft);font-size:.9375rem;padding:.3rem 1rem 0 0}
+.side h2{font-size:inherit;font-weight:600;color:var(--ink)}
+#talkRow{padding:1rem 0 1.75rem}
+#said{font-size:clamp(1.0625rem,1.6vw,1.25rem);line-height:1.65;max-width:46rem;overflow-wrap:anywhere;white-space:pre-line;color:var(--soft)}
+[data-state=listening] #said{font-weight:600;letter-spacing:-.02em;max-width:none;color:var(--ink);font-size:clamp(1.375rem,2.8vw,2.125rem);line-height:1.35}
+[data-state=listening] #said i{font-style:normal;opacity:.68}
+#list{list-style:none;padding:0}
+#list li{border-top:1px solid var(--rule);align-items:start}
+#list li:last-child{border-bottom:1px solid var(--rule)}
+.date{position:relative;color:var(--soft);font-size:.9375rem;line-height:1.35;padding:1.05rem 1rem .9rem 0}
+.date b{display:block;color:var(--ink);font-weight:600}
+.date input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0}
+.date:has(:focus-visible){outline:3px solid var(--pen);outline-offset:-3px;border-radius:.4rem}
+.date.none{opacity:0;transition:opacity .15s}li:hover .date.none,.date.none:has(:focus-visible){opacity:1}
+@media (hover:none){.date.none{opacity:1}}
+.item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.9rem;padding:.75rem 0 .75rem clamp(1.25rem,3vw,2.5rem)}
+.box{appearance:none;width:1.5rem;height:1.5rem;margin:.4rem 0 0;border:2px solid var(--pen);border-radius:.42rem .5rem .38rem .52rem;cursor:pointer;display:grid;place-items:center}
+.box::after{content:"";width:.95rem;height:.55rem;border:solid var(--on);border-width:0 0 2.5px 2.5px;transform:translateY(-.1rem) rotate(-45deg) scale(0);transition:transform .15s}
+.box:checked{background:var(--pen)}.box:checked::after{transform:translateY(-.1rem) rotate(-45deg)}
+.what{font:400 clamp(1.3125rem,2.4vw,1.75rem)/1.35 var(--write);letter-spacing:-.01em;overflow-wrap:anywhere;border-radius:.3rem;outline-offset:4px;cursor:text}
+.what span{background:var(--stroke) 0 58%/0 .5em no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+li.done .what{color:var(--soft);text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:var(--pen)}
+.gone{color:var(--soft);width:2.75rem;height:2.75rem;margin:-.25rem 0;font-size:1.375rem;line-height:1;opacity:.55}.gone:hover,.gone:focus-visible{opacity:1;color:var(--bad)}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.1rem;margin-top:1.25rem}
+.act{min-height:2.75rem;padding:.4rem 1.15rem;border:1.5px solid currentColor;border-radius:2rem;font-weight:600;color:var(--pen);transition:background .15s,color .15s}
+.act:hover,.act.main{background:var(--pen);color:var(--on);border-color:var(--pen)}
+.link{color:var(--pen);font-weight:600;text-decoration:underline;text-underline-offset:.2em}
+textarea{display:block;width:100%;min-height:9rem;field-sizing:content;max-height:45vh;resize:vertical;padding:.9rem 1rem;border:1.5px solid var(--rule);border-radius:.75rem;background:transparent;color:inherit;font:500 1.125rem/1.6 var(--talk)}
+textarea:focus{outline:0;border-color:var(--pen)}textarea::placeholder{color:var(--soft);opacity:1}
+.dock{position:sticky;bottom:0;display:grid;grid-template-columns:auto auto minmax(3rem,1fr);align-items:center;gap:1.4rem;padding:1rem 0 1rem var(--pad);background:linear-gradient(transparent,var(--paper) 1.25rem)}
+[data-state=listening] .dock{background:none}
+#mic{width:5.5rem;height:5.5rem;border-radius:50%;background:var(--pen);color:var(--on);display:grid;place-items:center;transition:transform .2s,background .3s,color .3s}
+#mic:hover:not(:disabled){transform:scale(1.05)}#mic:active:not(:disabled){transform:scale(.97)}#mic:disabled{opacity:.45;cursor:default}#mic:focus-visible{border-radius:50%}
+#mic svg{width:2.25rem;height:2.25rem}#mic .stop,[data-state=listening] #mic .start{display:none}[data-state=listening] #mic .stop{display:block}
+#status{font-size:1.25rem;font-weight:700;letter-spacing:-.01em;line-height:1.3;max-width:27rem;text-wrap:balance}#status.bad{color:var(--bad);font-size:1.125rem}
+#hint{color:var(--soft)}
+#wave{width:100%;height:4.5rem;overflow:visible}#wave path{fill:none;stroke:var(--pen);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#privacy{padding:0 var(--pad) 1.4rem;color:var(--soft);font-size:.875rem;max-width:58rem}
+[data-state=listening] #listRow,[data-state=typing] #said,[data-state=typing] #edit,body:not([data-state=typing]) #form,[data-state=listening] #edit,[data-state=working] #edit,[data-state=typing] #type,[data-state=listening] #type{display:none}
+@media (prefers-reduced-motion:no-preference){.new{animation:rise .5s calc(var(--i)*70ms) cubic-bezier(.2,.8,.2,1) both}}
+@keyframes rise{from{opacity:0;transform:translateY(.5em)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:46rem){main::before{left:calc(var(--pad) - .75rem)}
+.row,#list li{grid-template-columns:1fr}.row>:last-child{padding-left:0}.side{padding:0 0 .35rem}.item{padding-left:0;grid-row:1;padding-bottom:.35rem}.date{padding:0 0 .8rem 2.4rem}.date b{display:inline;margin-right:.4rem}
+.dock{grid-template-columns:auto 1fr;gap:1.1rem;padding-right:var(--pad)}#wave{display:none}#mic{width:4.75rem;height:4.75rem}}
+</style></head><body data-state="idle">
+<div class="flood" aria-hidden="true"></div>
+<header><h1>Brain dump</h1><p id="tally"></p></header>
+<main>
+<section class="row" id="talkRow"><div class="side"><h2 id="label">For example</h2></div>
+<div><p id="said"></p><div class="tools" id="edit" hidden><button class="link" id="editBtn">Fix what I said</button></div>
+<form id="form"><textarea id="raw" aria-labelledby="label" placeholder="Type whatever is on your mind, or paste an email or a group chat"></textarea><div class="tools"><button class="act main">Make my list</button><button class="act" type="button" id="cancel">Cancel</button></div></form></div></section>
+<section id="listRow" aria-label="Your list"><ul id="list" aria-live="polite"></ul>
+<div class="row"><div></div><div class="tools" id="listTools"><button class="act main" id="copy">Copy list</button><button class="act" id="cal">Add dates to calendar</button><button class="link" id="sort">Sort by date</button><button class="link" id="clear">Clear list</button></div></div></section>
+</main>
+<footer class="dock"><button id="mic" aria-label="Start talking" disabled><svg class="start" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg><svg class="stop" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg></button>
+<div><p id="status" role="status">Getting ready</p><p id="hint"></p><button class="link" id="type">Type or paste instead</button></div>
+<svg id="wave" aria-hidden="true"><path/></svg></footer>
+<p id="privacy"></p>
+<script>
+/* Turns "by Friday" or "the 28th at 4" into a real date. Returns {day:"2026-12-25",time:"16:00"|"",every:""|"WEEKLY"...} or null if there's no exact day. */
+function resolve(phrase,now=new Date(),task=""){
+  const p=" "+phrase.toLowerCase().replace(/[.,]/g," ").replace(/\b([ap])\s?m\b/g,"$1m").replace(/\s+/g," ").trim()+" ",has=r=>r.test(p),at0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const plus=n=>new Date(at0.getFullYear(),at0.getMonth(),at0.getDate()+n),D=["sun","mon","tue","wed","thu","fri","sat"],M=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+  let d=null,time="",every="",m;
+  const late=/tonight|evening|night|dinner|afternoon/.test(p)||/\b(dinner|supper|party|concert|gig|movie|film|drinks|date night|parent night|prom|fireworks|happy hour)\b/i.test(task),early=/morning|breakfast/.test(p);
+  if(m=p.match(/ (?:(\d{1,2}):(\d{2})|at (\d{1,2})|(?:by|before|after|around) (\d{1,2})(?= )(?!:)|(\d{1,2})(?= ?[ap]m)) ?([ap]m)?(?= )/)){
+    let h=+(m[1]||m[3]||m[4]||m[5]);const min=m[2]||"00",ap=m[6];
+    if(h<25&&+min<60&&!(h===24&&+min)){if(ap)h=h%12+(ap==="pm"?12:0);else if(h<12&&!early&&(late||h>0&&h<7))h+=12;time=String(h%24).padStart(2,"0")+":"+min}}
+  else if(has(/ noon /))time="12:00";else if(has(/ midnight /))time="23:59";
+  if(m=p.match(/ in (\d+|an?|one|two|three|four|five|six|ten) (minute|min|hour|day|week|month)s? /)){
+    const n={a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6,ten:10}[m[1]]||+m[1],u=m[2];
+    if(/^(min|hour)/.test(u)){const t=new Date(now.getTime()+n*(u==="hour"?36e5:6e4));d=new Date(t.getFullYear(),t.getMonth(),t.getDate());time=String(t.getHours()).padStart(2,"0")+":"+String(t.getMinutes()).padStart(2,"0")}
+    else d=u==="day"?plus(n):u==="week"?plus(7*n):new Date(at0.getFullYear(),at0.getMonth()+n,at0.getDate())}
+  else if(has(/day after tomorrow/))d=plus(2);
+  else if(has(/ tomorrow| tmrw /))d=plus(1);
+  else if(has(/ yesterday| last | (first|1st|second|2nd|third|3rd|fourth) [a-z]+day (of|in) /))return null;
+  else if(m=p.match(/ (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* (?:the )?(\d{1,2})(?:st|nd|rd|th)?(?: (\d{4}))? /)||(m=p.match(/ (\d{1,2})(?:st|nd|rd|th)?(?: of)? (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*(?: (\d{4}))? /))&&[m[0],m[2],m[1],m[3]]){
+    const mo=M.indexOf(m[1]),dd=+m[2];d=new Date(+m[3]||at0.getFullYear(),mo,dd);if(!m[3]&&d<at0)d=new Date(at0.getFullYear()+1,mo,dd);if(d.getMonth()!==mo)return null}
+  else if(m=p.match(/ (\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))? /)){d=new Date(m[3]?+m[3]%2000+2000:at0.getFullYear(),m[1]-1,+m[2]);if(d.getMonth()!==m[1]-1)return null;if(!m[3]&&d<at0)d.setFullYear(d.getFullYear()+1)}
+  else if(m=p.match(/ (?:mon|tue|wed|thu|fri|sat|sun)[a-z]* (?:the )?(\d{1,2})(?:st|nd|rd|th) | the (\d{1,2})(?:st|nd|rd|th)? | (\d{1,2})(?:st|nd|rd|th) /)){
+    if(/ (first|1st|second|2nd|third|3rd|last) [a-z]+day /.test(p))return null;
+    const dd=+(m[1]||m[2]||m[3]);if(dd<1||dd>31)return null;let k=0;do{d=new Date(at0.getFullYear(),at0.getMonth()+(/ next month /.test(p)?1:0)+k++,dd)}while((d.getDate()!==dd||d<at0)&&k<4)}
+  else if(m=p.match(/ (?:(next|this|every|each)(?: other)? )?(sunday|monday|tuesday|wednesday|thursday|friday|saturday|sun|mon|tues?|wed|thurs?|thu|fri|sat)s? /)){
+    let n=(D.indexOf(m[2].slice(0,3))-at0.getDay()+7)%7;
+    if(m[1]==="next"){const monday=(8-at0.getDay())%7||7,off=(D.indexOf(m[2].slice(0,3))+6)%7;n=monday+off}
+    if(!n&&m[1]!=="this"&&time&&time<=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0"))n=7; // that time has already passed today
+    d=plus(n);if(m[1]==="every"||m[1]==="each")every=has(/ other /)?"WEEKLY;INTERVAL=2":"WEEKLY"}
+  else if(has(/ (every|each) (single )?(day|night|morning|evening) | daily /)){d=at0;every="DAILY"}
+  else if(has(/ end of the (day|night) | eod | later today/))d=at0;
+  else if(has(/ (end of the week|eow) /))d=plus((5-at0.getDay()+7)%7);
+  else if(has(/ end of the month /))d=new Date(at0.getFullYear(),at0.getMonth()+1,0);
+  else if(has(/ weekend /))d=plus(at0.getDay()===0?0:(6-at0.getDay()+7)%7+(has(/ next weekend /)?7:0));
+  else if(has(/ (next|this|every|last|sometime|soon) /)&&!has(/ this (morning|afternoon|evening) /))return null;
+  else if(has(/ (today|tonight|this (morning|afternoon|evening)|now|asap) /)||time)d=at0;
+  if(!d)return null;
+  if(has(/ (friday|monday|tuesday|wednesday|thursday|saturday|sunday|tomorrow|\d+\w\w) night /)&&!time)time="";
+  return{day:d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),time,every}}
+
+const $=id=>document.getElementById(id),SR=window.SpeechRecognition||window.webkitSpeechRecognition,calm=matchMedia("(prefers-reduced-motion:reduce)");
+const GOOD=/Mac|iPhone|iPad/.test(navigator.platform)?"Chrome or Safari":"Chrome or Edge",LANG=/^en/i.test(navigator.language)?navigator.language:"en-US";
+const DEMO={said:"um ok so i gotta email my teacher about the project by friday oh and get a gift for mom's birthday on the twenty eighth and dentist tuesday at three no wait four",list:[["Email my teacher about the project","by Friday"],["Get a gift for mom's birthday","the 28th"],["Dentist","Tuesday at 4"]]};
+let rec=null,busy=true,words="",failed="",items=[],batch=0,shown=0,demo=true,undo=null;
+
+/* ---- the list ---- */
+const KEY="brain-dump-list",save=()=>{try{demo||localStorage.setItem(KEY,JSON.stringify(items))}catch{}};
+const nice=(i,exact)=>{if(!i.day)return["",i.when||""];const[y,m,d]=i.day.split("-").map(Number),D=new Date(y,m-1,d),T=new Date();T.setHours(0,0,0,0);const n=Math.round((D-T)/864e5);
+  let a=exact?D.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"}):n===0?"Today":n===1?"Tomorrow":n===-1?"Yesterday":D.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",...(y!==T.getFullYear()&&Math.abs(n)>300?{year:"numeric"}:{})});
+  let b=i.time?new Date(y,m-1,d,...i.time.split(":")).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}).replace(":00",""):"";
+  if(/^(by|before) /i.test(i.when||""))a=i.when.split(" ")[0].replace(/^b/,"B")+" "+(!exact&&(n===0||n===1)?a.toLowerCase():a);
+  if(i.every)b=(i.every==="DAILY"?"Every day":/INTERVAL/.test(i.every)?"Every other week":"Every week")+(b?", "+b:"");
+  return[a,b]};
+function item(text,when){const r=when?resolve(when,new Date(),text):null;return{text,when:when||"",day:r?.day||"",time:r?.time||"",every:r?.every||"",done:false,batch}}
+function render(fresh=-1){
+  const L=$("list");L.textContent="";let k=0;
+  items.forEach((it,x)=>{
+    const li=document.createElement("li"),[a,b]=nice(it);if(it.done)li.className="done";if(it.batch===fresh){li.classList.add("new");li.style.setProperty("--i",k++)}
+    const date=document.createElement("label");date.className="date"+(a||b?"":" none");
+    if(a){const s=document.createElement("b");s.textContent=a;date.append(s)}date.append(b||(a?"":"Add a date"));
+    const pickr=document.createElement("input");pickr.type="date";pickr.value=it.day;pickr.setAttribute("aria-label","Date for "+it.text);pickr.onclick=()=>{try{pickr.showPicker()}catch{}};
+    pickr.onchange=()=>{it.day=pickr.value;if(!it.day){it.time="";it.when=""}else if(!/^(by|before) /i.test(it.when))it.when="";it.every=it.day?it.every:"";own();render()};date.append(pickr);
+    const box=document.createElement("input");box.type="checkbox";box.className="box";box.checked=it.done;box.setAttribute("aria-label","Done: "+it.text);box.onchange=()=>{it.done=box.checked;li.classList.toggle("done",it.done);own();tally()};
+    const what=document.createElement("p");what.className="what";what.textContent=it.text;what.contentEditable="plaintext-only";if(what.contentEditable!=="plaintext-only")what.contentEditable="true";what.spellcheck=false;what.setAttribute("role","textbox");what.setAttribute("aria-label","Task");
+    what.onkeydown=e=>{if(e.key==="Enter"||e.key==="Escape"){e.preventDefault();if(e.key==="Escape"){it.text=was;what.textContent=was;own()}what.blur()}};
+    const was=it.text;what.oninput=()=>{it.text=what.textContent.replace(/\s+/g," ").trim()||was;own()};what.onblur=()=>{if(what.textContent!==it.text)what.textContent=it.text};
+    const x_=document.createElement("button");x_.className="gone";x_.textContent="×";x_.setAttribute("aria-label","Remove "+it.text);x_.onclick=()=>{undo=[...items];items.splice(x,1);own();render();offer("Removed")};
+    const d=document.createElement("div");d.className="item";d.append(box,what,x_);li.append(date,d);L.append(li)});
+  $("listTools").hidden=!items.length||demo;$("cal").hidden=!items.some(i=>i.day&&!i.done);$("sort").hidden=items.filter(i=>i.day).length<2;tally()}
+const own=()=>{save()},tally=()=>{const n=items.filter(i=>!i.done).length;$("tally").textContent=demo||!items.length?"":n?n+(n===1?" thing":" things")+" to do":"All done"};
+function offer(text){const h=$("hint");h.textContent=text+". ";const b=document.createElement("button");b.className="link";b.textContent="Undo";b.onclick=()=>{items=undo;demo=false;save();render();idle();h.textContent=""};h.append(b)}
+
+/* ---- copy and calendar ---- */
+const plain=()=>items.map(i=>{const[a,b]=nice(i,true),w=[a.replace(/^(By|Before) /,m=>m.toLowerCase()),b.replace(/^Every/,"every")].filter(Boolean).join(", ");return`- [${i.done?"x":" "}] ${i.text}${w?` (${w})`:""}`}).join("\n");
+function ics(){
+  const esc=s=>s.replace(/[\\;,]/g,"\\$&").replace(/\n/g,"\\n"),z=n=>String(n).padStart(2,"0"),stamp=new Date().toISOString().replace(/[-:]|\.\d+/g,""),next=(day,n)=>{const[y,m,d]=day.split("-").map(Number),D=new Date(y,m-1,d+n);return D.getFullYear()+z(D.getMonth()+1)+z(D.getDate())};
+  const fold=l=>{const o=[];let s="";for(const c of l){if(new TextEncoder().encode(s+c).length>73){o.push(s);s=" "}s+=c}return[...o,s].join("\r\n")};
+  const ev=items.filter(i=>i.day&&!i.done).flatMap((i,n)=>{const d=i.day.replace(/-/g,""),[h,m]=(i.time||"0:0").split(":").map(Number),end=h*60+m+30;
+    return["BEGIN:VEVENT",`UID:${stamp}-${n}@brain-dump`,"DTSTAMP:"+stamp,...(i.time?[`DTSTART:${d}T${z(h)}${z(m)}00`,`DTEND:${next(i.day,end>=1440?1:0)}T${z(Math.floor(end/60)%24)}${z(end%60)}00`]:["DTSTART;VALUE=DATE:"+d,"DTEND;VALUE=DATE:"+next(i.day,1)]),...(i.every?["RRULE:FREQ="+i.every]:[]),"SUMMARY:"+esc(i.text),"END:VEVENT"]});
+  return["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//brain-dump//EN",...ev,"END:VCALENDAR",""].map(fold).join("\r\n")}
+const flash=(id,t)=>{const b=$(id),was=b.dataset.was||=b.textContent;b.textContent=t;clearTimeout(b.t);b.t=setTimeout(()=>b.textContent=was,1800)};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(plain());flash("copy","Copied")}catch{flash("copy","Couldn't copy")}};
+$("cal").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics()],{type:"text/calendar"}));a.download="brain-dump.ics";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);$("hint").textContent="Open the downloaded file to add them to your calendar"};
+$("sort").onclick=()=>{items=items.map((i,n)=>[i,n]).sort(([a,x],[b,y])=>(a.day||"9").localeCompare(b.day||"9")||(a.time||"99").localeCompare(b.time||"99")||x-y).map(p=>p[0]);save();render()};
+$("clear").onclick=()=>{undo=[...items];items=[];words="";save();render();$("talkRow").hidden=false;idle();offer("List cleared")};
+
+/* ---- Ollama, on this computer ---- */
+const OLLAMA="http://127.0.0.1:"+(/^\d+$/.exec(new URLSearchParams(location.search).get("ollama"))||11434),NAME="aniketkumarrr09/brain-dump";let model=NAME+":latest";
+const post=(path,body)=>fetch(OLLAMA+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+async function ask(text){
+  const r=await post("/api/chat",{model,stream:false,messages:[{role:"user",content:text}],options:{num_predict:Math.max(120,Math.round(text.length/2)),num_ctx:4096}});
+  if(!r.ok)throw new Error(r.status===404?"the model is missing. Refresh this page to download it.":"Ollama returned an error ("+r.status+"). Try again.");
+  return(await r.json()).message.content.trim()}
+/* The model answers with "- [ ] Task (when)" lines. Anything else, and repeats, are dropped. */
+function read(out){const seen=new Set();return out.split("\n").map(l=>/^\s*- \[ \] (.+?)(?:\s*\(([^()]*)\))?\s*$/.exec(l)).filter(m=>m&&!seen.has(m[0].toLowerCase())&&seen.add(m[0].toLowerCase())).map(m=>item(m[1],m[2]))}
+async function find(){const have=(await(await fetch(OLLAMA+"/api/tags")).json()).models.map(m=>m.name).filter(n=>n.startsWith(NAME+":"));if(!have.length)return false;model=have.includes(NAME+":latest")?NAME+":latest":have[0];return true}
+async function pull(progress){
+  const r=await post("/api/pull",{model});if(!r.ok)throw new Error("the download didn't start ("+r.status+"). Refresh this page to try again.");
+  const reader=r.body.getReader(),dec=new TextDecoder();let rest="";
+  for(;;){const{done,value}=await reader.read();if(done)break;rest+=dec.decode(value,{stream:true});const lines=rest.split("\n");rest=lines.pop();
+    for(const l of lines){if(!l.trim())continue;const d=JSON.parse(l);if(d.error)throw new Error("the model could not be downloaded: "+d.error);if(d.total>1e6)progress(Math.floor(100*(d.completed||0)/d.total))}}}
+const explain=e=>e instanceof TypeError?"Can't reach Ollama. Open the Ollama app, then try again":e.message[0].toUpperCase()+e.message.slice(1);
+
+/* ---- what the page shows ---- */
+function show(state,status,hint="",bad=false){
+  document.body.dataset.state=state;$("label").textContent={listening:"You're saying",typing:"On your mind"}[state]||(demo?"For example":"You said");
+  $("status").textContent=status;$("status").className=bad?"bad":"";$("hint").textContent=hint;
+  $("mic").setAttribute("aria-label",state==="listening"?"Stop and make my list":"Start talking");$("mic").disabled=!SR||busy;$("type").hidden=busy;$("edit").hidden=demo||!words}
+const ready=()=>SR?"Press the button and say what's on your mind":"This browser can't listen. Use "+GOOD+", or type below";
+function idle(){if(!items.length){demo=true;words="";$("said").textContent=DEMO.said;items=DEMO.list.map(a=>item(...a));render()}else{$("said").textContent=words;$("talkRow").hidden=!words}show("idle",ready(),SR?"You can also press Space":"",!SR)}
+function leaveDemo(){if(demo){items=[];demo=false;render()}$("talkRow").hidden=false}
+
+async function make(text,redo=false){
+  text=text.trim();if(!text||busy)return;
+  leaveDemo();busy=true;words=text;if(!redo)shown=0;$("said").textContent=text;show("working","Making your list");energy(.25);scrollTo({top:0});
+  try{
+    const out=await ask(text),kept=redo?items.filter(i=>i.batch!==shown):items;shown=batch=Math.max(batch,...kept.map(i=>i.batch))+1;const got=read(out);
+    items=[...got,...kept];save();busy=false;render(batch);
+    const n=got.length;show("result",n?n===1?"Added 1 thing":"Added "+n+" things":/^no tasks/i.test(out)?"Nothing to do in that one":"I couldn't make a list from that",n?SR?"Press the button to add more":"":SR?"Press the button to try again":"")}
+  catch(e){busy=false;render();show("failed",explain(e),"",true)}
+  energy(0)}
+
+const line=$("wave").firstElementChild;let amp=0,base=0,bump=0,frame=0,last=0;
+function draw(t){
+  const w=$("wave").clientWidth,mid=$("wave").clientHeight/2;const dt=Math.min(2000,last?t-last:16);last=t;bump*=Math.exp(-dt/320);amp+=(Math.min(1,base+bump)-amp)*(1-Math.exp(-dt/150));if(!base&&amp<.01)amp=0;let d="M0 "+mid;
+  for(let x=5;x<=w;x+=5)d+="L"+x+" "+(mid+Math.sin(x*.05-t*.009)*Math.sin(x*.014+t*.0023)*amp*mid*Math.min(1,x/80)).toFixed(1);
+  line.setAttribute("d",d);frame=base||amp?requestAnimationFrame(draw):0;if(!frame)last=0}
+function energy(level,kick=0){base=calm.matches?0:level;bump=calm.matches?0:Math.min(1,bump+kick);if(!frame)frame=requestAnimationFrame(draw)}
+addEventListener("resize",()=>energy(base));
+const privacy=local=>{$("privacy").textContent="Your list is made and kept on this computer."+(!SR||local?"":" Your browser turns your voice into text first, and may send the audio to its maker (Google for Chrome, Apple for Safari) to do that.")};
+async function onDevice(){try{return !!SR.available&&await SR.available({langs:[LANG],processLocally:true})==="available"}catch{return false}}
+
+async function start(){
+  const r=new SR();rec=r;failed="";const before=words;words="";r.lang=LANG;r.continuous=true;r.interimResults=true;
+  const b=$("mic").getBoundingClientRect(),root=document.body.style;root.setProperty("--x",b.x+b.width/2+"px");root.setProperty("--y",b.y+b.height/2+"px");
+  $("talkRow").hidden=false;$("said").textContent="";show("listening","Starting the microphone");
+  const local=await onDevice();privacy(local);if(local)r.processLocally=true;if(rec!==r)return;
+  r.onstart=()=>{r.live=true;$("said").textContent="Go ahead.";show("listening","Listening","Press again when you're done");energy(.06)};
+  r.onspeechstart=()=>energy(.3,.3);r.onspeechend=()=>energy(.06);
+  r.onresult=e=>{const parts=Array.from(e.results,x=>[x[0].transcript.trim(),x.isFinal]).filter(p=>p[0]);words=parts.map(p=>p[0]).join(" ");
+    const s=$("said");s.textContent="";parts.forEach(([t,done])=>{if(done)s.append(t+" ");else{const i=document.createElement("i");i.textContent=t+" ";s.append(i)}});energy(.3,.35);scrollTo({top:document.body.scrollHeight})};
+  r.onerror=e=>{failed={"not-allowed":"The microphone is blocked. Allow it for this page in your browser, then try again","service-not-allowed":"Speech is turned off in this browser. On a Mac, turn on Dictation in System Settings, or use Chrome","audio-capture":"No microphone was found","network":"This browser couldn't turn speech into text. Check your internet, or use "+GOOD}[e.error]||(e.error==="no-speech"||e.error==="aborted"?"":"Speech stopped working ("+e.error+"). Try again")};
+  r.onend=()=>{if(rec!==r)return;rec=null;energy(0);if(words)make(words);else{words=before;idle();show("idle",failed||"I didn't hear anything. Press the button to try again","",true)}};
+  try{r.start()}catch(e){rec=null;words=before;idle();show("idle","The microphone couldn't start. Try again","",true)}}
+function toggle(){if($("mic").disabled)return;if(!rec)start();else if(rec.live){$("status").textContent="Finishing";rec.stop()}else{const r=rec;rec=null;r.abort();energy(0);idle()}}
+$("mic").onclick=toggle;
+addEventListener("keydown",e=>{const t=e.target;if(e.code!=="Space"||e.repeat||e.metaKey||e.ctrlKey||e.altKey||/BUTTON|TEXTAREA|INPUT/.test(t.tagName)||t.isContentEditable)return;e.preventDefault();toggle()});
+let redo=false;const write=(text,again)=>{redo=again;$("talkRow").hidden=false;$("raw").value=text;show("typing",SR?"Or press the button and talk":"Type or paste above","");$("raw").focus();scrollTo({top:0})};
+$("type").onclick=()=>write("",false);$("editBtn").onclick=()=>write(words,true);$("cancel").onclick=idle;
+$("form").onsubmit=e=>{e.preventDefault();make($("raw").value,redo)};
+$("raw").onkeydown=e=>{if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)){e.preventDefault();make($("raw").value,redo)}};
+(async()=>{
+  try{const s=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(s)&&s.length){items=s;demo=false;batch=Math.max(0,...s.map(i=>i.batch||0));render()}}catch{}
+  idle();energy(0);privacy(SR&&await onDevice());
+  const wave=$("wave").style,pause=ms=>new Promise(r=>setTimeout(r,ms));
+  for(;;){
+    try{
+      if(!await find()){
+        const step=p=>{wave.clipPath="inset(-50% "+(100-p)+"% -50% 0)";show("idle","Downloading the model, "+p+"%","This only happens once. It's 639 MB")};
+        step(0);try{await pull(step)}catch(e){wave.clipPath="";if(e instanceof TypeError)e=new Error("the download stopped. Check your internet, then refresh this page to carry on.");const t=explain(e);show("idle",t,/refresh/i.test(t)?"":"Refresh this page to try again",true);return}
+        wave.clipPath="";continue}
+      show("idle","Getting ready","");await post("/api/generate",{model,stream:false});break}
+    catch{show("idle","Can't reach Ollama. Open the Ollama app and this page will carry on by itself","",true);await pause(2000)}}
+  busy=false;show("idle",ready(),SR?"You can also press Space":"",!SR)})();
+</script></body></html>
