@@ -21,7 +21,7 @@ curl -sL https://github.com/Aniket-Kumarr/brain-dump/raw/main/go|sh
 irm https://github.com/Aniket-Kumarr/brain-dump/raw/main/win|iex
 ```
 
-A page opens in your browser. Press the button and talk, or type, or paste an email or a group chat. To open it again later, paste the same line. Your list will still be there.
+A page opens in your browser. Press the button and talk, or type, or paste an email or a group chat. After the first visit you don't need the terminal: bookmark the page or install it as an app, and keep Ollama open. Your list will still be there.
 
 It doesn't install anything else. The first time, the page downloads the model (639 MB). To talk, use Chrome, Edge or Safari, because some browsers can't turn speech into text.
 
@@ -31,6 +31,8 @@ I've only run it on a Mac. The Linux and Windows lines are untested, so please [
 
 - **Real dates.** "By Friday" becomes Friday's date, and "four, no wait, five" becomes 5 PM. You can change any date by clicking it.
 - **Only what you still have to do.** It leaves out things you've already done, things someone else is doing, and side comments.
+- **Take your time.** You can stop to think while you talk, and you can talk for minutes. Long rambles are handled in parts so fewer tasks get missed.
+- **Ready every day.** Late tasks go to the top, and a task like "bins every Tuesday" comes back when you tick it off.
 - **Yours to use anywhere.** Copy the list into Notes, Notion or a message, or add the dates to your calendar.
 
 ## Limits

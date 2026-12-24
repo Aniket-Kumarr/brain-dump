@@ -17,6 +17,9 @@
   }
 
   try { $page = (New-Object Net.WebClient).DownloadData("$from/page.html") } catch { Write-Host "Couldn't get the page. Check your internet, then paste the line again."; return }
+  # The extra files let the page open later without this window. It works without them too.
+  $files = @{ '/' = @('text/html; charset=utf-8', $page) }
+  foreach ($f in @(@('sw.js', 'text/javascript'), @('app.webmanifest', 'application/manifest+json'), @('icon.png', 'image/png'))) { try { $files['/' + $f[0]] = @($f[1], (New-Object Net.WebClient).DownloadData("$from/$($f[0])")) } catch { } }
   $server = New-Object Net.HttpListener; $server.Prefixes.Add($url)
   try { $server.Start() } catch { Write-Host 'Port 4870 is busy. Close whatever is using it, then paste the line again.'; return }
   Write-Host "`nBrain dump is open: $url`nUse Chrome or Edge. Keep this window open, and press Ctrl+C when you're done."
@@ -25,7 +28,8 @@
     while ($server.IsListening) {
       $next = $server.GetContextAsync(); while (-not $next.AsyncWaitHandle.WaitOne(300)) { }
       $r = $next.Result.Response; $r.Headers['Cache-Control'] = 'no-store'
-      if ($next.Result.Request.Url.AbsolutePath -eq '/') { $r.ContentType = 'text/html; charset=utf-8'; $r.ContentLength64 = $page.Length; $r.OutputStream.Write($page, 0, $page.Length) } else { $r.StatusCode = 404 }
+      $file = $files[$next.Result.Request.Url.AbsolutePath]
+      if ($file) { $r.ContentType = $file[0]; $r.ContentLength64 = $file[1].Length; $r.OutputStream.Write($file[1], 0, $file[1].Length) } else { $r.StatusCode = 404 }
       $r.Close()
     }
   } finally { $server.Stop() }
